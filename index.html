@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Data Explorer Lab</title>
+  <style>
+    body {
+      font-family: Arial;
+      background: #eef3f8;
+      padding: 20px;
+    }
+
+    .box {
+      background: white;
+      padding: 20px;
+      border-radius: 12px;
+      box-shadow: 0 0 10px rgba(0,0,0,0.1);
+    }
+
+    input, button {
+      padding: 8px;
+      margin: 5px;
+    }
+
+    canvas {
+      margin-top: 20px;
+      background: #fafafa;
+      border-radius: 10px;
+    }
+
+    table {
+      border-collapse: collapse;
+      margin-top: 15px;
+      width: 300px;
+    }
+
+    th, td {
+      border: 1px solid #ccc;
+      padding: 8px;
+      text-align: center;
+    }
+  </style>
+</head>
+
+<body>
+
+<h1>📊 Data Explorer Lab v3</h1>
+
+<div class="box">
+  <input type="text" id="dataInput" placeholder="contoh: 10,20,20,30,30,30">
+  <button onclick="analisis()">Analisis</button>
+
+  <h3>Statistik:</h3>
+  <p id="mean"></p>
+  <p id="median"></p>
+  <p id="modus"></p>
+
+  <h3>Tabel Frekuensi:</h3>
+  <table id="freqTable">
+    <tr><th>Nilai</th><th>Frekuensi</th></tr>
+  </table>
+
+  <canvas id="chart" width="500" height="300"></canvas>
+</div>
+
+<script>
+function analisis() {
+  let data = document.getElementById("dataInput").value
+    .split(",")
+    .map(Number)
+    .filter(x => !isNaN(x));
+
+  if (data.length === 0) return;
+
+  // Mean
+  let mean = data.reduce((a,b)=>a+b,0)/data.length;
+
+  // Median
+  let sorted = [...data].sort((a,b)=>a-b);
+  let mid = Math.floor(sorted.length/2);
+  let median = sorted.length % 2 !== 0 
+    ? sorted[mid] 
+    : (sorted[mid-1]+sorted[mid])/2;
+
+  // Frekuensi
+  let freq = {};
+  data.forEach(x => freq[x] = (freq[x]||0)+1);
+
+  // Modus
+  let modus = Object.keys(freq).reduce((a,b)=> freq[a]>freq[b]?a:b);
+
+  document.getElementById("mean").innerHTML = "Mean: " + mean.toFixed(2);
+  document.getElementById("median").innerHTML = "Median: " + median;
+  document.getElementById("modus").innerHTML = "Modus: " + modus;
+
+  buatTabel(freq);
+  drawChart(freq);
+}
+
+function buatTabel(freq) {
+  let table = document.getElementById("freqTable");
+  table.innerHTML = "<tr><th>Nilai</th><th>Frekuensi</th></tr>";
+
+  for (let key in freq) {
+    table.innerHTML += "<tr><td>" + key + "</td><td>" + freq[key] + "</td></tr>";
+  }
+}
+
+function drawChart(freq) {
+  let canvas = document.getElementById("chart");
+  let ctx = canvas.getContext("2d");
+
+  ctx.clearRect(0,0,500,300);
+
+  let keys = Object.keys(freq);
+  let max = Math.max(...Object.values(freq));
+
+  let barWidth = 40;
+  let gap = 20;
+
+  keys.forEach((key,i)=>{
+    let height = (freq[key]/max)*200;
+
+    ctx.fillRect(i*(barWidth+gap)+30, 250-height, barWidth, height);
+    ctx.fillText(key, i*(barWidth+gap)+35, 270);
+    ctx.fillText(freq[key], i*(barWidth+gap)+35, 240-height);
+  });
+}
+</script>
+
+</body>
+</html>
